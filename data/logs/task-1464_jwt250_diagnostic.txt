@@ -1,0 +1,356 @@
+================================================================================
+TARGETED DIAGNOSTIC: ROOT-CAUSE INVESTIGATION FOR JWT @ 250 CONCURRENCY
+================================================================================
+Target URL         : http://127.0.0.1:3001/auth/jwt
+Concurrency        : 250
+Warm-up Period     : 15s (discarded)
+Measurement Period : 30s
+Cooldown Policy    : Min 5s + Active OS Socket Drain
+================================================================================
+
+🔍 Verifying server health and /metrics instrumentation... ✅ PASS (Server active and eventLoopDelayMs instrumented)
+
+
+================================================================================
+🔍 DIAGNOSTIC RUN 1/10: JWT @ 250 Connections
+================================================================================
+⏳ Warm-up (15s, discarded)... ✅ Done.
+📊 Active Measurement (30s with real-time error & socket tracking)... ✅ Completed.
+
+📋 Run 1 Summary:
+   RPS             : 6078
+   Total Requests  : 182310
+   Mean Latency    : 41.36 ms
+   p95 Latency     : 54.13 ms
+   p99 Latency     : 124.98 ms
+   Max Latency     : 579.99 ms
+   Errors (Autocannon) : 0
+   Errors (reqError)   : 0
+   Error Breakdown : {}
+   Server CPU      : 88.92%
+   Server RSS      : 128.34 MB
+   Event Loop Lag  : Mean=29.23ms, p99=44.89ms, Max=96.14ms
+   Socket Telemetry Samples (during test):
+     [+3s] ESTABLISHED: 502 | TIME_WAIT: 1 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+6s] ESTABLISHED: 500 | TIME_WAIT: 2 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+9s] ESTABLISHED: 500 | TIME_WAIT: 2 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+12s] ESTABLISHED: 500 | TIME_WAIT: 2 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+15s] ESTABLISHED: 500 | TIME_WAIT: 2 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+18s] ESTABLISHED: 500 | TIME_WAIT: 2 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+21s] ESTABLISHED: 500 | TIME_WAIT: 2 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+24s] ESTABLISHED: 500 | TIME_WAIT: 2 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+27s] ESTABLISHED: 500 | TIME_WAIT: 2 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+30s] ESTABLISHED: 500 | TIME_WAIT: 2 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+   ✅ Run 1 was completely clean (0 errors).
+
+⏳ Cooling down (5s) & verifying TCP socket drain... ✅ Clean (0 active, 3 TIME_WAIT)
+
+================================================================================
+🔍 DIAGNOSTIC RUN 2/10: JWT @ 250 Connections
+================================================================================
+⏳ Warm-up (15s, discarded)... ✅ Done.
+📊 Active Measurement (30s with real-time error & socket tracking)... ✅ Completed.
+
+📋 Run 2 Summary:
+   RPS             : 6165
+   Total Requests  : 184931
+   Mean Latency    : 40.73 ms
+   p95 Latency     : 59.79 ms
+   p99 Latency     : 120.47 ms
+   Max Latency     : 564.43 ms
+   Errors (Autocannon) : 0
+   Errors (reqError)   : 0
+   Error Breakdown : {}
+   Server CPU      : 89.87%
+   Server RSS      : 133.72 MB
+   Event Loop Lag  : Mean=29.88ms, p99=46.83ms, Max=105.12ms
+   Socket Telemetry Samples (during test):
+     [+3s] ESTABLISHED: 502 | TIME_WAIT: 3 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+6s] ESTABLISHED: 500 | TIME_WAIT: 4 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+9s] ESTABLISHED: 500 | TIME_WAIT: 4 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+12s] ESTABLISHED: 500 | TIME_WAIT: 4 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+15s] ESTABLISHED: 500 | TIME_WAIT: 4 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+18s] ESTABLISHED: 500 | TIME_WAIT: 4 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+21s] ESTABLISHED: 500 | TIME_WAIT: 4 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+24s] ESTABLISHED: 500 | TIME_WAIT: 4 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+27s] ESTABLISHED: 500 | TIME_WAIT: 4 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+30s] ESTABLISHED: 500 | TIME_WAIT: 4 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+   ✅ Run 2 was completely clean (0 errors).
+
+⏳ Cooling down (5s) & verifying TCP socket drain... ✅ Clean (0 active, 5 TIME_WAIT)
+
+================================================================================
+🔍 DIAGNOSTIC RUN 3/10: JWT @ 250 Connections
+================================================================================
+⏳ Warm-up (15s, discarded)... ✅ Done.
+📊 Active Measurement (30s with real-time error & socket tracking)... ✅ Completed.
+
+📋 Run 3 Summary:
+   RPS             : 6269
+   Total Requests  : 188050
+   Mean Latency    : 39.79 ms
+   p95 Latency     : 53.09 ms
+   p99 Latency     : 127.09 ms
+   Max Latency     : 363.94 ms
+   Errors (Autocannon) : 0
+   Errors (reqError)   : 0
+   Error Breakdown : {}
+   Server CPU      : 89.83%
+   Server RSS      : 186.13 MB
+   Event Loop Lag  : Mean=29.97ms, p99=49.55ms, Max=111.67ms
+   Socket Telemetry Samples (during test):
+     [+3s] ESTABLISHED: 502 | TIME_WAIT: 5 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+6s] ESTABLISHED: 500 | TIME_WAIT: 6 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+9s] ESTABLISHED: 500 | TIME_WAIT: 5 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+12s] ESTABLISHED: 500 | TIME_WAIT: 5 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+15s] ESTABLISHED: 500 | TIME_WAIT: 5 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+18s] ESTABLISHED: 500 | TIME_WAIT: 5 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+21s] ESTABLISHED: 500 | TIME_WAIT: 5 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+24s] ESTABLISHED: 500 | TIME_WAIT: 4 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+27s] ESTABLISHED: 500 | TIME_WAIT: 4 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+30s] ESTABLISHED: 500 | TIME_WAIT: 4 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+   ✅ Run 3 was completely clean (0 errors).
+
+⏳ Cooling down (5s) & verifying TCP socket drain... ✅ Clean (0 active, 5 TIME_WAIT)
+
+================================================================================
+🔍 DIAGNOSTIC RUN 4/10: JWT @ 250 Connections
+================================================================================
+⏳ Warm-up (15s, discarded)... ✅ Done.
+📊 Active Measurement (30s with real-time error & socket tracking)... ✅ Completed.
+
+📋 Run 4 Summary:
+   RPS             : 6366
+   Total Requests  : 190959
+   Mean Latency    : 39.10 ms
+   p95 Latency     : 57.05 ms
+   p99 Latency     : 133.99 ms
+   Max Latency     : 282.19 ms
+   Errors (Autocannon) : 0
+   Errors (reqError)   : 0
+   Error Breakdown : {}
+   Server CPU      : 90.26%
+   Server RSS      : 188.54 MB
+   Event Loop Lag  : Mean=31.9ms, p99=65.4ms, Max=134.61ms
+   Socket Telemetry Samples (during test):
+     [+3s] ESTABLISHED: 502 | TIME_WAIT: 4 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+6s] ESTABLISHED: 500 | TIME_WAIT: 5 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+9s] ESTABLISHED: 500 | TIME_WAIT: 5 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+12s] ESTABLISHED: 500 | TIME_WAIT: 5 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+15s] ESTABLISHED: 500 | TIME_WAIT: 5 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+18s] ESTABLISHED: 500 | TIME_WAIT: 5 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+21s] ESTABLISHED: 500 | TIME_WAIT: 5 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+24s] ESTABLISHED: 500 | TIME_WAIT: 4 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+27s] ESTABLISHED: 500 | TIME_WAIT: 4 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+30s] ESTABLISHED: 500 | TIME_WAIT: 4 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+   ✅ Run 4 was completely clean (0 errors).
+
+⏳ Cooling down (5s) & verifying TCP socket drain... ✅ Clean (0 active, 5 TIME_WAIT)
+
+================================================================================
+🔍 DIAGNOSTIC RUN 5/10: JWT @ 250 Connections
+================================================================================
+⏳ Warm-up (15s, discarded)... ✅ Done.
+📊 Active Measurement (30s with real-time error & socket tracking)... ✅ Completed.
+
+📋 Run 5 Summary:
+   RPS             : 6202
+   Total Requests  : 186045
+   Mean Latency    : 39.94 ms
+   p95 Latency     : 56.85 ms
+   p99 Latency     : 117.54 ms
+   Max Latency     : 148.89 ms
+   Errors (Autocannon) : 0
+   Errors (reqError)   : 0
+   Error Breakdown : {}
+   Server CPU      : 90.96%
+   Server RSS      : 189.08 MB
+   Event Loop Lag  : Mean=29.92ms, p99=47.71ms, Max=110.62ms
+   Socket Telemetry Samples (during test):
+     [+3s] ESTABLISHED: 502 | TIME_WAIT: 4 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+6s] ESTABLISHED: 500 | TIME_WAIT: 5 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+9s] ESTABLISHED: 500 | TIME_WAIT: 5 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+12s] ESTABLISHED: 500 | TIME_WAIT: 5 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+15s] ESTABLISHED: 500 | TIME_WAIT: 5 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+18s] ESTABLISHED: 500 | TIME_WAIT: 5 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+21s] ESTABLISHED: 500 | TIME_WAIT: 5 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+24s] ESTABLISHED: 500 | TIME_WAIT: 4 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+27s] ESTABLISHED: 500 | TIME_WAIT: 4 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+30s] ESTABLISHED: 500 | TIME_WAIT: 4 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+   ✅ Run 5 was completely clean (0 errors).
+
+⏳ Cooling down (5s) & verifying TCP socket drain... ✅ Clean (0 active, 5 TIME_WAIT)
+
+================================================================================
+🔍 DIAGNOSTIC RUN 6/10: JWT @ 250 Connections
+================================================================================
+⏳ Warm-up (15s, discarded)... ✅ Done.
+📊 Active Measurement (30s with real-time error & socket tracking)... ✅ Completed.
+
+📋 Run 6 Summary:
+   RPS             : 6529
+   Total Requests  : 195857
+   Mean Latency    : 37.94 ms
+   p95 Latency     : 50.64 ms
+   p99 Latency     : 118.06 ms
+   Max Latency     : 198.40 ms
+   Errors (Autocannon) : 0
+   Errors (reqError)   : 0
+   Error Breakdown : {}
+   Server CPU      : 91.37%
+   Server RSS      : 190.04 MB
+   Event Loop Lag  : Mean=30.62ms, p99=45.51ms, Max=112.85ms
+   Socket Telemetry Samples (during test):
+     [+3s] ESTABLISHED: 502 | TIME_WAIT: 5 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+6s] ESTABLISHED: 500 | TIME_WAIT: 5 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+9s] ESTABLISHED: 500 | TIME_WAIT: 5 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+12s] ESTABLISHED: 500 | TIME_WAIT: 5 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+15s] ESTABLISHED: 500 | TIME_WAIT: 5 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+18s] ESTABLISHED: 500 | TIME_WAIT: 5 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+21s] ESTABLISHED: 500 | TIME_WAIT: 5 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+24s] ESTABLISHED: 500 | TIME_WAIT: 4 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+27s] ESTABLISHED: 500 | TIME_WAIT: 4 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+30s] ESTABLISHED: 500 | TIME_WAIT: 4 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+   ✅ Run 6 was completely clean (0 errors).
+
+⏳ Cooling down (5s) & verifying TCP socket drain... ✅ Clean (0 active, 5 TIME_WAIT)
+
+================================================================================
+🔍 DIAGNOSTIC RUN 7/10: JWT @ 250 Connections
+================================================================================
+⏳ Warm-up (15s, discarded)... ✅ Done.
+📊 Active Measurement (30s with real-time error & socket tracking)... ✅ Completed.
+
+📋 Run 7 Summary:
+   RPS             : 6666
+   Total Requests  : 199962
+   Mean Latency    : 37.16 ms
+   p95 Latency     : 50.58 ms
+   p99 Latency     : 119.40 ms
+   Max Latency     : 183.73 ms
+   Errors (Autocannon) : 0
+   Errors (reqError)   : 0
+   Error Breakdown : {}
+   Server CPU      : 91.45%
+   Server RSS      : 191.06 MB
+   Event Loop Lag  : Mean=31.8ms, p99=44.63ms, Max=103.81ms
+   Socket Telemetry Samples (during test):
+     [+3s] ESTABLISHED: 502 | TIME_WAIT: 5 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+6s] ESTABLISHED: 500 | TIME_WAIT: 5 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+9s] ESTABLISHED: 500 | TIME_WAIT: 5 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+12s] ESTABLISHED: 500 | TIME_WAIT: 5 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+15s] ESTABLISHED: 500 | TIME_WAIT: 5 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+18s] ESTABLISHED: 500 | TIME_WAIT: 5 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+21s] ESTABLISHED: 500 | TIME_WAIT: 5 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+24s] ESTABLISHED: 500 | TIME_WAIT: 4 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+27s] ESTABLISHED: 500 | TIME_WAIT: 4 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+30s] ESTABLISHED: 500 | TIME_WAIT: 4 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+   ✅ Run 7 was completely clean (0 errors).
+
+⏳ Cooling down (5s) & verifying TCP socket drain... ✅ Clean (0 active, 5 TIME_WAIT)
+
+================================================================================
+🔍 DIAGNOSTIC RUN 8/10: JWT @ 250 Connections
+================================================================================
+⏳ Warm-up (15s, discarded)... ✅ Done.
+📊 Active Measurement (30s with real-time error & socket tracking)... ✅ Completed.
+
+📋 Run 8 Summary:
+   RPS             : 6995
+   Total Requests  : 209843
+   Mean Latency    : 35.92 ms
+   p95 Latency     : 42.84 ms
+   p99 Latency     : 116.78 ms
+   Max Latency     : 620.38 ms
+   Errors (Autocannon) : 0
+   Errors (reqError)   : 0
+   Error Breakdown : {}
+   Server CPU      : 88.11%
+   Server RSS      : 191.19 MB
+   Event Loop Lag  : Mean=32.54ms, p99=43.16ms, Max=105.19ms
+   Socket Telemetry Samples (during test):
+     [+3s] ESTABLISHED: 502 | TIME_WAIT: 5 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+6s] ESTABLISHED: 500 | TIME_WAIT: 5 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+9s] ESTABLISHED: 500 | TIME_WAIT: 5 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+12s] ESTABLISHED: 500 | TIME_WAIT: 5 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+15s] ESTABLISHED: 500 | TIME_WAIT: 5 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+18s] ESTABLISHED: 500 | TIME_WAIT: 5 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+21s] ESTABLISHED: 500 | TIME_WAIT: 5 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+24s] ESTABLISHED: 500 | TIME_WAIT: 4 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+27s] ESTABLISHED: 500 | TIME_WAIT: 4 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+30s] ESTABLISHED: 500 | TIME_WAIT: 4 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+   ✅ Run 8 was completely clean (0 errors).
+
+⏳ Cooling down (5s) & verifying TCP socket drain... ✅ Clean (0 active, 5 TIME_WAIT)
+
+================================================================================
+🔍 DIAGNOSTIC RUN 9/10: JWT @ 250 Connections
+================================================================================
+⏳ Warm-up (15s, discarded)... ✅ Done.
+📊 Active Measurement (30s with real-time error & socket tracking)... ✅ Completed.
+
+📋 Run 9 Summary:
+   RPS             : 6536
+   Total Requests  : 196064
+   Mean Latency    : 38.09 ms
+   p95 Latency     : 58.75 ms
+   p99 Latency     : 121.83 ms
+   Max Latency     : 331.45 ms
+   Errors (Autocannon) : 0
+   Errors (reqError)   : 0
+   Error Breakdown : {}
+   Server CPU      : 90.24%
+   Server RSS      : 192.34 MB
+   Event Loop Lag  : Mean=31.79ms, p99=50.5ms, Max=127.86ms
+   Socket Telemetry Samples (during test):
+     [+3s] ESTABLISHED: 502 | TIME_WAIT: 4 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+6s] ESTABLISHED: 500 | TIME_WAIT: 5 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+9s] ESTABLISHED: 500 | TIME_WAIT: 5 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+12s] ESTABLISHED: 500 | TIME_WAIT: 5 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+15s] ESTABLISHED: 500 | TIME_WAIT: 5 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+18s] ESTABLISHED: 500 | TIME_WAIT: 5 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+21s] ESTABLISHED: 500 | TIME_WAIT: 5 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+24s] ESTABLISHED: 500 | TIME_WAIT: 4 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+27s] ESTABLISHED: 500 | TIME_WAIT: 4 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+30s] ESTABLISHED: 500 | TIME_WAIT: 4 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+   ✅ Run 9 was completely clean (0 errors).
+
+⏳ Cooling down (5s) & verifying TCP socket drain... ✅ Clean (0 active, 5 TIME_WAIT)
+
+================================================================================
+🔍 DIAGNOSTIC RUN 10/10: JWT @ 250 Connections
+================================================================================
+⏳ Warm-up (15s, discarded)... ✅ Done.
+📊 Active Measurement (30s with real-time error & socket tracking)... ✅ Completed.
+
+📋 Run 10 Summary:
+   RPS             : 7052
+   Total Requests  : 211557
+   Mean Latency    : 35.10 ms
+   p95 Latency     : 46.24 ms
+   p99 Latency     : 108.59 ms
+   Max Latency     : 287.12 ms
+   Errors (Autocannon) : 0
+   Errors (reqError)   : 0
+   Error Breakdown : {}
+   Server CPU      : 91.7%
+   Server RSS      : 191.68 MB
+   Event Loop Lag  : Mean=31.46ms, p99=43.35ms, Max=97.71ms
+   Socket Telemetry Samples (during test):
+     [+3s] ESTABLISHED: 502 | TIME_WAIT: 4 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+6s] ESTABLISHED: 500 | TIME_WAIT: 5 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+9s] ESTABLISHED: 500 | TIME_WAIT: 5 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+12s] ESTABLISHED: 500 | TIME_WAIT: 5 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+15s] ESTABLISHED: 500 | TIME_WAIT: 5 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+18s] ESTABLISHED: 500 | TIME_WAIT: 5 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+21s] ESTABLISHED: 500 | TIME_WAIT: 5 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+24s] ESTABLISHED: 500 | TIME_WAIT: 4 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+27s] ESTABLISHED: 500 | TIME_WAIT: 4 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+     [+30s] ESTABLISHED: 500 | TIME_WAIT: 4 | CLOSE_WAIT: 0 | SYN_SENT: 0 | SYN_RCVD: 0
+   ✅ Run 10 was completely clean (0 errors).
+
+================================================================================
+📁 Machine-readable diagnostic report saved to:
+   C:\Projects\auth-benchmark\data\processed\diagnostics\jwt_250_diagnostic_2026-09-12T12-35-29-760Z.json
+================================================================================
+

@@ -14,7 +14,11 @@ for (let i = 0; i < 10000; i++) {
 // Helper for synthetic session-store delay
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-// --- SERVER-SIDE HEALTH METRICS ---
+// --- SERVER-SIDE HEALTH & EVENT LOOP METRICS ---
+const { monitorEventLoopDelay } = require('perf_hooks');
+const eldHistogram = monitorEventLoopDelay({ resolution: 20 });
+eldHistogram.enable();
+
 let lastCpuUsage = process.cpuUsage();
 let lastCpuTime = process.hrtime();
 
@@ -31,14 +35,22 @@ function getCpuUsagePercent() {
     return parseFloat(cpuPercent.toFixed(2));
 }
 
-// Expose server metrics to benchmark runner
+// Expose server metrics and event-loop lag to benchmark runner
 app.get('/metrics', (req, res) => {
     const memory = process.memoryUsage();
     res.status(200).json({
         cpu: getCpuUsagePercent(),
         rss: parseFloat((memory.rss / 1024 / 1024).toFixed(2)),
-        heapUsed: parseFloat((memory.heapUsed / 1024 / 1024).toFixed(2))
+        heapUsed: parseFloat((memory.heapUsed / 1024 / 1024).toFixed(2)),
+        eventLoopDelayMs: {
+            mean: parseFloat((eldHistogram.mean / 1e6).toFixed(2)),
+            p50: parseFloat((eldHistogram.percentile(50) / 1e6).toFixed(2)),
+            p95: parseFloat((eldHistogram.percentile(95) / 1e6).toFixed(2)),
+            p99: parseFloat((eldHistogram.percentile(99) / 1e6).toFixed(2)),
+            max: parseFloat((eldHistogram.max / 1e6).toFixed(2))
+        }
     });
+    eldHistogram.reset();
 });
 
 // 1. No-Auth Baseline route
@@ -81,6 +93,8 @@ app.get('/auth/stateful', async (req, res) => {
     }
 });
 
-app.listen(PORT, () => {
+const server = app.listen(PORT, '0.0.0.0', 2048, () => {
     console.log(`Advanced benchmark server running on port ${PORT}`);
 });
+server.keepAliveTimeout = 65000;
+server.headersTimeout = 66000;

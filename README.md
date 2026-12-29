@@ -5,9 +5,9 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 > **Canonical Preprint (v2, 12 September 2026):** [`10.5281/zenodo.22726488`](https://doi.org/10.5281/zenodo.22726488) (Concept DOI: [`10.5281/zenodo.22127857`](https://doi.org/10.5281/zenodo.22127857); supersedes earlier 28 August 2026 v1 [`10.5281/zenodo.22127858`](https://doi.org/10.5281/zenodo.22127858))  
-> **Manuscript PDF:** [`paper/Paper.pdf`](paper/Paper.pdf) (3-Page IEEE Format, SHA-256 `ed2b5d006922aa24...`)
+> **Manuscript PDF:** [`paper/auth.pdf`](paper/auth.pdf) / [`paper/Paper.pdf`](paper/Paper.pdf) (3-Page IEEE Format, SHA-256 `ed2b5d006922aa24...`)
 
-This repository contains the benchmarking infrastructure, validation/diagnostic datasets, and canonical Zenodo preprint evaluating the throughput scalability and `p99` tail-latency trade-offs of **Stateless JSON Web Tokens (JWT)** versus **Stateful Session Authentication** in Node.js HTTP/1.1 services.
+This repository contains the benchmarking infrastructure, canonical 200-trial raw dataset, diagnostic logs, LaTeX source, and canonical Zenodo preprint evaluating the throughput scalability and `p99` tail-latency trade-offs of **Stateless JSON Web Tokens (JWT)** versus **Stateful Session Authentication** in Node.js HTTP/1.1 services.
 
 ## Overview
 
@@ -49,26 +49,35 @@ Values report **Mean ± Sample SD** across 10 independent 30-second trials per c
 
 ## Repository Structure & Data Provenance
 
-- `/benchmarks/`: Node.js Express server (`server.js`) and Autocannon benchmark runners (`publication_validation.js`, `test1_concurrency_sweep.js`, `final_validation.js`, `reproducibility_validation.js`, `run_comprehensive_benchmark.js`).
-- `/paper/Paper.pdf` (and `Paper_1_Final_Review.pdf`): Canonical 3-page IEEE preprint matching Zenodo v2 ([`10.5281/zenodo.22726488`](https://doi.org/10.5281/zenodo.22726488), 12 September 2026). *Note: `paper/main.tex` reflects the earlier 28 August 2026 v1 draft (`10.5281/zenodo.22127858`).*
-- `/data/raw/` & `/data/processed/`: Preserves the August 26–27, 2026 validation and diagnostic datasets (`publication_validation_raw.csv`, `test1_raw.csv`, `raw-final-validation.csv`, `reproducibility_raw.csv`, `comprehensive_benchmark_results.csv`).
+- `/benchmarks/`: Node.js Express server (`server.js`), definitive 200-trial publication runner (`run_publication_benchmark.js`), statistical post-processor (`process_publication.js`), deep `JWT@250` diagnostic suite (`diagnose_jwt_250.js`), and earlier August v1 runners (`publication_validation.js`, `test1_concurrency_sweep.js`, `final_validation.js`, `reproducibility_validation.js`, `run_comprehensive_benchmark.js`).
+- `/data/raw/publication_benchmark_raw.csv`: Canonical September 12, 2026 raw CSV dataset (`200` randomized 30s trials backing Table I and Section III of the v2 paper). Also retains earlier August 2026 Phase 1 raw datasets (`publication_validation_raw.csv`, `test1_raw.csv`, `raw-final-validation.csv`, `reproducibility_raw.csv`, `comprehensive_benchmark_results.csv`).
+- `/data/processed/`: Mechanically computed publication summary (`publication_benchmark_summary.csv`), text report (`publication_benchmark_report.txt`), diagnostic completion metadata (`diagnostics/jwt_250_diagnostic_2026-09-12T12-35-29-760Z.json`), and historical August 2026 summaries.
+- `/data/logs/`: Archived September 12, 2026 verbatim console transcripts (`task-844_primary_200_run.txt` for all 200 primary trials + `netstat` TCP drain telemetry; `task-1464_jwt250_diagnostic.txt` for all 10 `JWT@250` diagnostic runs).
+- `/paper/`: Canonical 3-page IEEEtran LaTeX source (`main.tex`) and compiled PDF (`auth.pdf`, `Paper.pdf`, `Paper_1_Final_Review.pdf`) matching Zenodo v2 ([`10.5281/zenodo.22726488`](https://doi.org/10.5281/zenodo.22726488), 12 September 2026).
 - `/archive/`: Preserves Phase 1 exploratory scripts and outputs.
 
 ## Reproducing the Benchmarks
 
+1. Install dependencies:
+
 ```bash
 cd benchmarks
 npm install
+```
+
+2. Start the target Express server (`http://127.0.0.1:3001`):
+
+```bash
 node server.js
 ```
 
-In a second terminal:
+3. Run the September 12 publication benchmark, summary processor, or diagnostic suite in a second terminal:
 
 ```bash
 cd benchmarks
-node publication_validation.js
-node test1_concurrency_sweep.js
-node final_validation.js
+node run_publication_benchmark.js
+node process_publication.js
+node diagnose_jwt_250.js
 ```
 
 ## Citation

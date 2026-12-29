@@ -24,7 +24,7 @@ anand02suchak@gmail.com}
 \maketitle
 
 \begin{abstract}
-Authentication architectures introduce critical operational constraints in scalable web services. While stateless JSON Web Tokens (JWT) eliminate distributed state lookups, continuous cryptographic verification introduces significant CPU overhead under heavy load. Conversely, stateful session authentication offloads this computational cost to session-store access, introducing network I/O latency. This study presents an empirical benchmark comparing HMAC-SHA256 JWT validation against a cache-oriented stateful session architecture across a concurrency spectrum of 10 to 250 HTTP/1.1 connections in a controlled Node.js runtime. To simulate cloud database caching constraints, stateful validations incorporate a synthetic 10\,ms asynchronous delay, whereas JWT performs synchronous in-process cryptographic verification. The empirical results reveal a conditional performance crossover. At low concurrency (10 connections), stateless JWT achieves over 15$\times$ higher throughput (9,861 RPS vs. 645 RPS) with sub-millisecond mean latency. However, as concurrency scales, stateful session throughput scales linearly and overtakes JWT, sustaining 11,052 RPS at 250 connections with zero client errors and a bounded p99 tail latency of 36.0\,ms. Under identical peak load, JWT experiences severe CPU contention, capping throughput at 9,115 RPS and exhibiting tail latency degradation (p99 of 177.3\,ms). The findings confirm that neither architecture is universally superior: JWT is optimal for low-latency, low-concurrency environments, while stateful session caching provides essential stability and resilience under sustained high load.
+Authentication architectures introduce critical operational constraints in scalable web services. While stateless JSON Web Tokens (JWT) eliminate distributed state lookups, continuous cryptographic verification introduces significant CPU overhead under heavy load. Conversely, stateful session authentication offloads this computational cost to session-store access, modeled here through a controlled asynchronous session-store latency. This study presents an empirical benchmark comparing HMAC-SHA256 JWT validation against a cache-oriented stateful session architecture across a concurrency spectrum of 10 to 250 HTTP/1.1 connections in a controlled Node.js runtime across 200 independent 30-second measurement trials. To simulate cloud database caching constraints, stateful validations incorporate a synthetic 10\,ms asynchronous delay, whereas JWT performs synchronous in-process cryptographic verification. The empirical results reveal a conditional performance crossover between 175 and 190 concurrent connections. At low concurrency (10 connections), stateless JWT achieves 15.36$\times$ higher throughput (9,911 RPS vs. 645 RPS) with sub-millisecond mean latency. However, as concurrency scales, stateful session throughput scales and overtakes JWT, sustaining 11,912 RPS at 250 connections with zero client errors and a bounded p99 tail latency of 34.3\,ms. Under identical peak load, JWT throughput was 9,414 RPS with elevated tail latency variance (p99 of 55.6\,ms) and 108 client-side errors reported by Autocannon concentrated across 4 of 10 runs. A dedicated 10-run diagnostic replication under the same nominal JWT@250 server and port configuration produced zero client errors under high CPU utilization (88.1--91.7\%) and recorded event-loop delays averaging 30.9\,ms with peak single-tick delays reaching 134.6\,ms, while TCP socket states remained stable. The findings confirm that neither architecture is universally superior: JWT is optimal for low-latency, low-concurrency environments, while stateful session authentication provides greater stability and tail resilience under sustained high load in the tested configuration.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -51,40 +51,42 @@ Two operational modes were constructed for comparison:
 \end{enumerate}
 
 \subsection{Load Generation \& Rigor}
-Programmatic HTTP/1.1 load was generated utilizing Autocannon. The matrix tested a full spectrum of concurrency levels from 10 to 250 connections, incorporating a high-resolution 10-run sweep targeting the specific 175--225 crossover band. Execution order was completely randomized to ensure high statistical integrity and prevent thermal or JIT scheduling bias. Each run consisted of an extended 15-second warm-up phase (discarded) followed by a 30-second measurement phase with a 3-second cooldown. All tables and charts represent the arithmetic mean and standard deviation ($\text{Mean} \pm \text{SD}$) derived from these 10 independent runs.
+Programmatic HTTP/1.1 load was generated utilizing Autocannon. The experimental matrix evaluated 10 concurrency tiers (10, 50, 100, 150, 175, 190, 200, 210, 225, 250 connections) across both authentication architectures with 10 independent trials per condition, yielding an empirical dataset of exactly 200 trials. Execution order was fully randomized using Fisher-Yates shuffling to prevent systematic thermal throttling or JIT scheduling bias. Each trial comprised an extended 15-second warm-up phase (discarded) followed by a 30-second measurement window. Prior to initiating each trial, an automated operating system socket drain routine polled local TCP port allocations to ensure zero active or hanging connection handles and complete socket closure before subsequent measurement. All reported metrics represent the arithmetic mean and sample standard deviation ($\text{Mean} \pm \text{SD}$, utilizing Bessel's correction $n-1$) derived directly from the unmanipulated 200-trial dataset.
 
 \section{Results \& Analysis}
 
 \subsection{Low Concurrency Dominance}
-Focusing specifically on the lower bounds of concurrency, the empirical data reveals absolute dominance for the stateless architecture. At 10 concurrent connections, JWT achieved 9,861 RPS with a near-zero mean latency of 0.3\,ms. Stateful sessions, bound by the modeled 10\,ms I/O delay, achieved 645 RPS with a 15.1\,ms mean latency. Under low concurrency, the absence of network latency allows JWT to process over 15$\times$ more requests.
+Focusing specifically on the lower bounds of concurrency, the empirical data reveals absolute dominance for the stateless architecture. At 10 concurrent connections, JWT achieved 9,911 $\pm$ 381\,RPS with a sub-millisecond mean latency of 0.31\,ms. Stateful sessions, bound by the modeled 10\,ms I/O delay, achieved 645 $\pm$ 1\,RPS with a 15.11\,ms mean latency. Under low concurrency, the absence of network latency allows JWT to process 15.36$\times$ more requests.
 
-\subsection{Crossover Intersection (195--200 Connections)}
-As load scaled, the stateful session architecture demonstrated superior linear throughput scaling. By isolating the specific concurrency band between 175 and 225 connections, the empirical data pinpoints the precise operational crossover.
+\subsection{Crossover Intersection (175--190 Connections)}
+As concurrency scaled, the stateful session architecture demonstrated continued throughput scaling. Across the high-resolution concurrency sweep, stateless JWT maintained an advantage through 175 connections (9,429 $\pm$ 350\,RPS vs. 9,249 $\pm$ 494\,RPS).
 
-The exact throughput crossover occurred between 195 and 200 concurrent connections. At peak load (250 connections), the stateful architecture cleanly separated itself, processing 11,052 RPS while JWT remained bottlenecked at 9,115 RPS due to underlying CPU contention.
+The empirical performance crossover occurred between 175 and 190 concurrent connections. At 190 connections, stateful throughput overtook JWT (9,969 $\pm$ 577\,RPS vs. 9,553 $\pm$ 221\,RPS). At peak load (250 connections), stateful session validation reached 11,912 $\pm$ 922\,RPS, whereas JWT throughput was 9,414 $\pm$ 305\,RPS, accompanied by substantial CPU utilization and event-loop delay in the dedicated diagnostic experiment.
 
-\subsection{CPU Contention \& Tail-Latency Explosion}
-While throughput establishes the volume limit, tail latency (p99) highlights the systemic resilience of the architectures under continuous stress. Because Node.js utilizes a single-threaded event loop, continuous synchronous HMAC computations create heavy CPU contention.
+\subsection{Tail Latency, Error Transparency, \& Diagnostic Observations}
+While throughput establishes volumetric capacity, tail latency (p99) and error distributions reflect systemic stability under continuous load. Because the stateful architecture yields the event loop via asynchronous I/O during its simulated 10\,ms wait state, its p99 latency remains strictly bounded (34.3 $\pm$ 0.8\,ms at 250 connections) with zero errors across all 100 stateful trials.
 
-Because the stateful architecture yields the event loop via asynchronous I/O during its simulated 10\,ms wait state, its p99 latency remains bounded and highly predictable (36.0\,ms at 250 connections). Conversely, JWT's p99 latency degrades severely, accelerating past 150\,ms as connection limits are pushed.
+In contrast, under 250 concurrent connections, stateless JWT exhibited elevated tail latency variance (p99 of 55.6 $\pm$ 21.9\,ms) and recorded a cumulative total of 108 client-side errors reported by Autocannon across the 2,824,300 requests evaluated (an overall error rate of 0.0038\%). These errors were concentrated in 4 out of the 10 independent trials (Run 2: 17 errors, Run 3: 34 errors, Run 4: 18 errors, Run 9: 39 errors), while the remaining 6 trials completed cleanly with zero errors. Across these trials, tail latency correlated with error presence: clean trials maintained p99 latencies between 38.9\,ms and 48.4\,ms, whereas error trials exhibited p99 spikes between 58.5\,ms and 101.7\,ms. The underlying transport-level error codes of the original 108 events cannot be identified retrospectively because the primary benchmark runner recorded aggregate Autocannon error counts rather than individual error events.
+
+To investigate this phenomenon without assuming an unverified root cause, a dedicated 10-trial diagnostic experiment was conducted under the same nominal JWT@250 server and port configuration with real-time OS socket sampling and Node.js event-loop delay monitoring (\texttt{perf\_hooks.monitorEventLoopDelay}). The diagnostic replication processed 1,945,578 requests across ten 30-second runs at 6,480 $\pm$ 340\,RPS. Because the diagnostic runner included additional per-request instrumentation, these throughput figures are used for diagnostic purposes rather than direct throughput comparison with the streamlined publication runner. No client-side errors or timeouts were observed during this replication. Live OS netstat sampling showed a stable 500 ESTABLISHED TCP connections, zero CLOSE\_WAIT, SYN\_SENT, or SYN\_RCVD connections, and only 4--5 TIME\_WAIT connections during sampled periods. Server CPU utilization remained approximately 88.1--91.7\%, with mean event-loop delays of 29.2--32.5\,ms (p99 delay of 43.1--65.4\,ms) and a maximum single-tick delay reaching 134.6\,ms. The primary benchmark establishes that intermittent client-side errors occurred under JWT@250, while the diagnostic replication demonstrates that the same nominal workload can operate without errors despite substantial CPU utilization and event-loop delay. Thus, elevated event-loop delay is an observed characteristic of the workload, but the available evidence does not establish a specific causal mechanism for the 108 errors, and no claim of TCP port exhaustion, socket starvation, or specific transport failure is made.
 
 \begin{table}[htbp]
-\caption{Concurrency Spectrum Scalability ($\text{Mean} \pm \text{SD}$)}
+\caption{Concurrency Spectrum Scalability ($\text{Mean} \pm \text{SD}$ across 10 Independent Trials)}
 \begin{center}
 \begin{tabular}{ccccc}
 \toprule
 \textbf{Conns} & \textbf{JWT RPS} & \textbf{Stateful RPS} & \textbf{JWT p99 (ms)} & \textbf{Stateful p99 (ms)} \\
 \midrule
-10  & 9,861 $\pm$ 120 & 645 $\pm$ 12   & 3.1 $\pm$ 0.4   & 17.3 $\pm$ 0.3 \\
-50  & 9,757 $\pm$ 180 & 3,042 $\pm$ 65  & 12.3 $\pm$ 1.1  & 31.2 $\pm$ 0.6 \\
-100 & 9,662 $\pm$ 195 & 5,442 $\pm$ 110 & 23.7 $\pm$ 2.3  & 33.2 $\pm$ 0.8 \\
-150 & 9,395 $\pm$ 140 & 7,262 $\pm$ 145 & 43.2 $\pm$ 3.8  & 34.6 $\pm$ 1.2 \\
-175 & 8,629 $\pm$ 130 & 7,792 $\pm$ 87  & 46.2 $\pm$ 4.0  & 34.4 $\pm$ 0.9 \\
-190 & 8,519 $\pm$ 59  & 8,318 $\pm$ 85  & 63.8 $\pm$ 5.7  & 35.2 $\pm$ 1.2 \\
-200 & 8,553 $\pm$ 155 & 8,720 $\pm$ 145 & 77.8 $\pm$ 5.8  & 35.8 $\pm$ 1.2 \\
-210 & 8,492 $\pm$ 166 & 9,096 $\pm$ 93  & 89.1 $\pm$ 6.5  & 35.7 $\pm$ 1.6 \\
-225 & 8,482 $\pm$ 158 & 9,553 $\pm$ 121 & 115.4 $\pm$ 10.6 & 35.7 $\pm$ 0.7 \\
-250 & 9,115 $\pm$ 280 & 11,052 $\pm$ 330 & 177.3 $\pm$ 24.1 & 36.0 $\pm$ 1.4 \\
+10  & 9,911 $\pm$ 381  & 645 $\pm$ 1    & 3.0 $\pm$ 0.2  & 17.3 $\pm$ 0.2 \\
+50  & 9,696 $\pm$ 305  & 3,117 $\pm$ 20  & 9.2 $\pm$ 0.7  & 29.4 $\pm$ 0.6 \\
+100 & 9,595 $\pm$ 361  & 5,808 $\pm$ 162 & 16.8 $\pm$ 1.9 & 31.9 $\pm$ 0.6 \\
+150 & 9,480 $\pm$ 306  & 8,136 $\pm$ 343 & 25.1 $\pm$ 2.6 & 33.1 $\pm$ 0.7 \\
+175 & 9,429 $\pm$ 350  & 9,249 $\pm$ 494 & 29.8 $\pm$ 4.5 & 33.3 $\pm$ 0.8 \\
+190 & 9,553 $\pm$ 221  & 9,969 $\pm$ 577 & 31.8 $\pm$ 2.0 & 33.5 $\pm$ 0.8 \\
+200 & 9,379 $\pm$ 254  & 10,310 $\pm$ 648 & 33.4 $\pm$ 2.6 & 33.6 $\pm$ 0.6 \\
+210 & 9,428 $\pm$ 244  & 10,866 $\pm$ 476 & 34.2 $\pm$ 3.9 & 33.5 $\pm$ 0.6 \\
+225 & 9,383 $\pm$ 349  & 11,010 $\pm$ 780 & 37.9 $\pm$ 3.0 & 34.2 $\pm$ 0.7 \\
+250 & 9,414 $\pm$ 305  & 11,912 $\pm$ 922 & 55.6 $\pm$ 21.9 & 34.3 $\pm$ 0.8 \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -93,7 +95,7 @@ Because the stateful architecture yields the event loop via asynchronous I/O dur
 \section{Conclusion \& Future Work}
 This unified benchmark empirically establishes a highly conditional performance conclusion. Neither architecture is universally superior. JWT is extremely effective when session-store latency is expensive and concurrency is low; by bypassing network RTT, it achieves exceptional baseline speeds (over 15$\times$ higher throughput at 10 connections).
 
-However, under sustained high concurrency in this Node.js/HS256 configuration, CPU contention causes substantially worse tail behavior for stateless authentication. In contrast, the stateful model provides significantly more stable high-load performance by shifting computational wait time to asynchronous I/O. Ultimately, architects must select authentication mechanisms based on expected concurrent load boundaries and the operational resilience required at the tail.
+However, under sustained high concurrency in this Node.js/HS256 configuration, stateless authentication exhibits substantially worse tail behavior alongside elevated CPU utilization and event-loop delay. In contrast, the stateful model provides significantly more stable high-load performance by shifting computational wait time to asynchronous I/O. Ultimately, architects must select authentication mechanisms based on expected concurrent load boundaries and the operational resilience required at the tail.
 
 \section{Limitations}
 This benchmark was executed within a single-machine Node.js environment utilizing a simulated, synthetic 10\,ms I/O boundary. While this explicitly controls the latency variable, a real-world production deployment would introduce additional network variance, connection pooling limits, and serialization overhead. The immediate next step for this research is expanding the scope to evaluate the impact of multi-tier session-store latencies (e.g., 0\,ms, 5\,ms, 20\,ms, and 50\,ms) to build a multidimensional crossover map.

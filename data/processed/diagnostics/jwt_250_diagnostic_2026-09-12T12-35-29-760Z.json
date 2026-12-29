@@ -1,0 +1,10 @@
+{
+  "reproduced": false,
+  "runsConducted": 10,
+  "diagnosticResult": null,
+  "environment": {
+    "nodeVersion": "v24.11.1",
+    "platform": "win32 10.0.26200 (x64)",
+    "cpu": "12th Gen Intel(R) Core(TM) i5-1240P"
+  }
+}
