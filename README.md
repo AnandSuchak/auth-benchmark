@@ -1,85 +1,77 @@
 # Performance and Tail-Latency Trade-offs Between Stateless JWT and Stateful Session Authentication
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22127858.svg)](https://doi.org/10.5281/zenodo.22127858)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22726488.svg)](https://doi.org/10.5281/zenodo.22726488)
 [![Node.js](https://img.shields.io/badge/Node.js-v24.11.1-green.svg)](https://nodejs.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-This repository contains the benchmarking infrastructure, raw datasets, and statistical analysis for evaluating the scalability and tail latency of **Stateless JSON Web Tokens (JWT)** versus **Stateful Session Authentication** in Node.js microservices.
+> **Canonical Preprint (v2, 12 September 2026):** [`10.5281/zenodo.22726488`](https://doi.org/10.5281/zenodo.22726488) (Concept DOI: [`10.5281/zenodo.22127857`](https://doi.org/10.5281/zenodo.22127857); supersedes earlier 28 August 2026 v1 [`10.5281/zenodo.22127858`](https://doi.org/10.5281/zenodo.22127858))  
+> **Manuscript PDF:** [`paper/Paper.pdf`](paper/Paper.pdf) (3-Page IEEE Format, SHA-256 `ed2b5d006922aa24...`)
 
-## 📌 Abstract / Overview
-Authentication architectures dictate strict operational constraints in scalable web services. While stateless JSON Web Tokens (JWT) are operationally convenient, continuous cryptographic verification (HMAC-SHA256) introduces computational overhead under heavy load. Stateful session authentication shifts this cost from computation to session-store access, introducing network I/O latency. 
+This repository contains the benchmarking infrastructure, validation/diagnostic datasets, and canonical Zenodo preprint evaluating the throughput scalability and `p99` tail-latency trade-offs of **Stateless JSON Web Tokens (JWT)** versus **Stateful Session Authentication** in Node.js HTTP/1.1 services.
 
-Through highly controlled, randomized, and repeated benchmarking (using Autocannon and Express.js), this project maps the exact performance crossover surface. The findings demonstrate that while JWT is exceptionally fast at low concurrency, event-loop starvation causes severe tail-latency degradation under high load. Conversely, stateful sessions (modeled with a synthetic 10ms I/O delay) scale significantly better by yielding the execution thread.
+## Overview
 
-## 💻 Hardware & Environment Specifications
-To ensure absolute reproducibility, all benchmarks were executed in the following environment:
-* **OS:** Windows 11 Home (64-bit)
-* **CPU:** 12th Gen Intel(R) Core(TM) i5-1240P (12 Cores, 16 Threads)
-* **RAM:** 16.0 GB
-* **Runtime:** Node.js `v24.11.1`
-* **Framework:** Express `v4.19.2`
-* **JWT Library:** `jsonwebtoken v9.0.2` (Algorithm: HS256)
+Authentication at the gateway of upstream services introduces competing bottlenecks:
+1. **Stateless JWT (`jsonwebtoken` v9.0.2, HS256):** Avoids shared store roundtrips, but performs continuous synchronous cryptographic verification on the Node.js application CPU.
+2. **Stateful Sessions (modeled `10 ms` async lookup):** Incurs simulated network/store wait time, while yielding the single-threaded Node.js event loop via asynchronous I/O.
 
-## 📂 Repository Structure
-* `/benchmarks/`: Contains the Node.js Express server (`server.js`) and the Autocannon test suites (`publication_validation.js`, `test1_concurrency_sweep.js`).
-* `/data/raw/`: Contains the raw CSV outputs of every benchmark trial (`publication_validation_raw.csv`, `test1_raw.csv`).
-* `/data/processed/`: Contains the statistically aggregated results (Mean, Standard Deviation, 95% CI) and diagnostic reports.
-* `/paper/`: Contains the finalized, peer-review-ready manuscript PDF (`Paper_1_Final_Review.pdf`) and LaTeX source (`main.tex`).
-* `/archive/`: Preserves historical preliminary exploratory tests (Phase 1) clearly separated from the published dataset.
+Across **200 randomized 30-second trials** (10 independent trials across each of 10 concurrency tiers from `10` to `250` connections, with `15s` warm-up discarding and automated OS TCP socket draining), neither architecture is universally superior: JWT dominates at low concurrency (`15.36×` throughput at `10` connections), whereas stateful sessions overtake JWT between **`175` and `190` concurrent connections** and sustain higher throughput and bounded `p99` latency through `250` connections.
 
-## 📊 Empirical Findings & Publication Dataset
+## Hardware & Runtime Specifications
 
-The following table summarizes the primary empirical dataset backing the published paper and Zenodo archival record (`Mean ± SD` across independent runs):
+- **OS:** Windows 11 (`x64`)
+- **CPU:** 12th Gen Intel(R) Core(TM) i5-1240P
+- **RAM:** 16.0 GB
+- **Runtime:** Node.js `v24.11.1`, Express `v4.19.2`, `jsonwebtoken v9.0.2` (HS256)
+- **Load Generator:** Autocannon (`HTTP/1.1`, Fisher-Yates randomized trial order, Bessel's correction `n - 1`)
 
-| Concurrency (Connections) | JWT Throughput (RPS) | Stateful Throughput (RPS) | JWT p99 Tail Latency | Stateful p99 Tail Latency | Winner |
-| :---: | :---: | :---: | :---: | :---: | :---: |
-| **10** | 9,861 $\pm$ 120 | 645 $\pm$ 12 | 3.1 $\pm$ 0.4 ms | 17.3 $\pm$ 0.3 ms | **JWT (15.3x)** |
-| **50** | 9,757 $\pm$ 180 | 3,042 $\pm$ 65 | 12.3 $\pm$ 1.1 ms | 31.2 $\pm$ 0.6 ms | **JWT (3.2x)** |
-| **100** | 9,662 $\pm$ 195 | 5,442 $\pm$ 110 | 23.7 $\pm$ 2.3 ms | 33.2 $\pm$ 0.8 ms | **JWT (1.8x)** |
-| **150** | 9,395 $\pm$ 140 | 7,262 $\pm$ 145 | 43.2 $\pm$ 3.8 ms | 34.6 $\pm$ 1.2 ms | **JWT (1.3x)** |
-| **175** | 8,629 $\pm$ 130 | 7,792 $\pm$ 87 | 46.2 $\pm$ 4.0 ms | 34.4 $\pm$ 0.9 ms | **JWT (1.1x)** |
-| **190** | 8,519 $\pm$ 59 | 8,318 $\pm$ 85 | 63.8 $\pm$ 5.7 ms | 35.2 $\pm$ 1.2 ms | **JWT (1.02x)** |
-| **200** | 8,553 $\pm$ 155 | 8,720 $\pm$ 145 | 77.8 $\pm$ 5.8 ms | 35.8 $\pm$ 1.2 ms | **Stateful (1.02x)** |
-| **210** | 8,492 $\pm$ 166 | 9,096 $\pm$ 93 | 89.1 $\pm$ 6.5 ms | 35.7 $\pm$ 1.6 ms | **Stateful (1.07x)** |
-| **225** | 8,482 $\pm$ 158 | 9,553 $\pm$ 121 | 115.4 $\pm$ 10.6 ms | 35.7 $\pm$ 0.7 ms | **Stateful (1.13x)** |
-| **250** | 9,115 $\pm$ 280 | 11,052 $\pm$ 330 | 177.3 $\pm$ 24.1 ms | 36.0 $\pm$ 1.4 ms | **Stateful (1.21x)** |
+## Empirical Findings — Canonical v2 Dataset (`10.5281/zenodo.22726488`)
 
-### Key Architectural Takeaways
-1. **Low Concurrency Dominance**: At 10 concurrent connections, stateless JWT outperforms the 10ms stateful model by over **15x** in throughput with sub-millisecond latency.
-2. **The Crossover Surface**: Stateful session throughput overtakes JWT between **195 and 200 concurrent connections** (measured crossover at ~198 connections).
-3. **Tail-Latency Explosion**: At >200 connections, JWT experiences severe CPU contention due to single-threaded cryptographic verification, pushing p99 tail latency past **177 ms**. Conversely, stateful session p99 tail latency remains strictly bounded at **~36 ms** by yielding the Node.js event loop during asynchronous I/O.
+Values report **Mean ± Sample SD** across 10 independent 30-second trials per concurrency tier (`200` trials total):
 
-## 🚀 How to Reproduce the Benchmarks
+| Concurrency (Conns) | JWT Throughput (RPS) | Stateful Throughput (RPS) | JWT `p99` (ms) | Stateful `p99` (ms) | Regime |
+| :---: | :---: | :---: | :---: | :---: | :--- |
+| **10** | **9,911 ± 381** | 645 ± 1 | **3.0 ± 0.2** | 17.3 ± 0.2 | JWT (`15.36×` throughput, `0.31 ms` mean vs. `15.11 ms`) |
+| **50** | **9,696 ± 305** | 3,117 ± 20 | **9.2 ± 0.7** | 29.4 ± 0.6 | JWT |
+| **100** | **9,595 ± 361** | 5,808 ± 162 | **16.8 ± 1.9** | 31.9 ± 0.6 | JWT |
+| **150** | **9,480 ± 306** | 8,136 ± 343 | **25.1 ± 2.6** | 33.1 ± 0.7 | JWT |
+| **175** | **9,429 ± 350** | 9,249 ± 494 | **29.8 ± 4.5** | 33.3 ± 0.8 | Near parity |
+| **190** | 9,553 ± 221 | **9,969 ± 577** | 31.8 ± 2.0 | **33.5 ± 0.8** | **Crossover** (Stateful overtakes) |
+| **200** | 9,379 ± 254 | **10,310 ± 648** | 33.4 ± 2.6 | **33.6 ± 0.6** | Stateful |
+| **210** | 9,428 ± 244 | **10,866 ± 476** | 34.2 ± 3.9 | **33.5 ± 0.6** | Stateful |
+| **225** | 9,383 ± 349 | **11,010 ± 780** | 37.9 ± 3.0 | **34.2 ± 0.7** | Stateful |
+| **250** | 9,414 ± 305 | **11,912 ± 922** | 55.6 ± 21.9 | **34.3 ± 0.8** | Stateful (`0` errors vs. `108` JWT client errors) |
 
-**1. Install Dependencies**
+### Diagnostic Transparency (`JWT@250`)
+
+- At `250` connections, JWT recorded **`108` client-side errors** across `2,824,300` evaluated requests (`0.0038%`), concentrated in `4/10` trials (Run 2: `17`, Run 3: `34`, Run 4: `18`, Run 9: `39`), while stateful sessions recorded `0` errors across all `100` stateful trials.
+- A dedicated **10-trial diagnostic replication** (`1,945,578` requests at `6,480 ± 340` RPS with `perf_hooks.monitorEventLoopDelay`) produced zero errors under `88.1–91.7%` CPU load, recording event-loop delays averaging `29.2–32.5 ms` (`p99` `43.1–65.4 ms`, max single-tick `134.6 ms`) alongside `500` stable `ESTABLISHED` TCP sockets.
+
+## Repository Structure & Data Provenance
+
+- `/benchmarks/`: Node.js Express server (`server.js`) and Autocannon benchmark runners (`publication_validation.js`, `test1_concurrency_sweep.js`, `final_validation.js`, `reproducibility_validation.js`, `run_comprehensive_benchmark.js`).
+- `/paper/Paper.pdf` (and `Paper_1_Final_Review.pdf`): Canonical 3-page IEEE preprint matching Zenodo v2 ([`10.5281/zenodo.22726488`](https://doi.org/10.5281/zenodo.22726488), 12 September 2026). *Note: `paper/main.tex` reflects the earlier 28 August 2026 v1 draft (`10.5281/zenodo.22127858`).*
+- `/data/raw/` & `/data/processed/`: Preserves the August 26–27, 2026 validation and diagnostic datasets (`publication_validation_raw.csv`, `test1_raw.csv`, `raw-final-validation.csv`, `reproducibility_raw.csv`, `comprehensive_benchmark_results.csv`).
+- `/archive/`: Preserves Phase 1 exploratory scripts and outputs.
+
+## Reproducing the Benchmarks
+
 ```bash
 cd benchmarks
 npm install
-```
-
-**2. Start the Target Express Server**
-The server exposes `/auth/none`, `/auth/jwt`, and `/auth/stateful?delay=10` on port 3001:
-```bash
 node server.js
 ```
 
-**3. Run the Benchmark Suites (in a second terminal)**
+In a second terminal:
 
-* **Publication Validation Suite (10–250 Concurrency Spectrum)**:
-  ```bash
-  node publication_validation.js
-  ```
-  *(Outputs raw runs to `data/raw/publication_validation_raw.csv` and summary metrics to `data/processed/publication_validation_summary.csv`)*
+```bash
+cd benchmarks
+node publication_validation.js
+node test1_concurrency_sweep.js
+node final_validation.js
+```
 
-* **High-Resolution Crossover Sweep (175–225 Band, 10 Runs per Condition)**:
-  ```bash
-  node test1_concurrency_sweep.js
-  ```
-
-*All scripts automatically enforce randomized Fisher-Yates trial ordering, 15-second warm-up periods (discarded), and 3-second cooldowns to eliminate JIT and thermal biases.*
-
-## 📝 Citation
-If you utilize this benchmarking methodology or dataset in your research, please cite the associated publication:
+## Citation
 
 ```bibtex
 @article{suchak2026authentication,
@@ -87,7 +79,7 @@ If you utilize this benchmarking methodology or dataset in your research, please
   author={Suchak, Anand Suryakantbhai},
   journal={Zenodo},
   year={2026},
-  doi={10.5281/zenodo.22127858},
-  url={https://doi.org/10.5281/zenodo.22127858}
+  doi={10.5281/zenodo.22726488},
+  url={https://doi.org/10.5281/zenodo.22726488}
 }
 ```
